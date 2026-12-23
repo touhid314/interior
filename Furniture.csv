@@ -1,8 +1,8 @@
 ﻿Area,Description,Quantity,Width in,Depth in,Height in,Source,Dimensions
-Living room,Sofa,1,79,33,37,10 s,Estimated
-Living room,Armchair,2,33,32,43,6 s,Estimated
-Living room,Coffee table,1,46,23,19,8 s,Estimated
-Living room,TV and covered table,1,55,22,57,14.5 s,Estimated
+Living room,Sofa,1,80,34,43,10 s,Estimated
+Living room,Armchair,2,32,32,44,6 s,Estimated
+Living room,Coffee table,1,47,25,20,8 s,Estimated
+Living room,TV and covered table,1,56,24,57,14.5 s,Estimated
 Living room,Entry cabinet,1,32,18,40,2 s,Estimated
 Dining,Dining table,1,74,41,32,26.5 s,Estimated
 Dining,Chair,6,19,20,51,26 s,Estimated

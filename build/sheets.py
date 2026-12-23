@@ -30,6 +30,11 @@ def plan():
   t=1 if w>0 else -1
   for u,width,depth in [(1.29,2.55,d),(3.95,1.46,2.82),(abs(w)-(1.97 if w==8 else 1.12),2.13,1.56)]:
    s+=rect(x+t*u-width/2,z-d,x+t*u+width/2,z-d+depth,'#dce5e6','#a1b4b1')
+ for x,z,w,dx,dz,cx,cz in spec['doors']:
+  # Positions are in feet and the arc radius is the leaf width.
+  u,v=X(x+w*dx),Z(z+w*dz)
+  sweep=int(dx*cz-dz*cx>0)
+  s+=f'<path d="M{X(x)} {Z(z)} L{u} {v}" fill="none" stroke="#845f3d" stroke-width=".64"/><path d="M{u} {v} A{w*mm} {w*mm} 0 0 {sweep} {X(x+w*cx)} {Z(z+w*cz)}" fill="none" stroke="#977954" stroke-width=".25" stroke-dasharray=".8 .44"/>'
  for g in f:
   x,z,w,d=[g[k] for k in ['x','z','w','d']]
   if g['turned']:w,d=d,w
@@ -67,7 +72,7 @@ def furniture(indices):
   out.append((x,z,label,sub,dim,src,14 if i in [14,15] else r,[x,h*.55,z]))
   inventory.append([rooms[r][0],g['name'],n,*dims,src,'Estimated'])
  return out
-foot='Model dimensions in inches, rounded to the nearest inch. Width × depth × height applies to each unit. Counts and sizes are inferred from the walkthrough. Check clearances on site before ordering.'
+foot='Model dimensions in inches, rounded to the nearest inch. Width × depth × height applies to each unit. Counts and sizes are inferred from the walkthrough. Dashed arcs show estimated door swings. Check clearances on site before ordering.'
 page('Living and dining','Existing furniture and freestanding appliances. Select a row to locate it in the walkthrough. One tag identifies each matching set.','F',furniture([0,1,3,4,5,6,7,13,14,15,16,17,18]),'#87512e',['Item','W × D × H  /  in'],foot)
 page('Bedroom furniture','Beds, storage, seating and accessories. Some pieces were obscured by belongings. The two main bedroom wardrobe sections may be connected.','B',furniture(range(19,39)),'#87512e',['Item','W × D × H  /  in'],foot)
 fixed=[
@@ -80,7 +85,7 @@ fixed=[
 (-1.85,18.09,'Red storage rack','Kitchen entrance','13 × 9 × 51','49 s',3),
 (-1.62,13.61,'Covered worktable','Kitchen side wall','37 × 23 × 32','53.5 s',3),
 (-4.93,16.03,'Red footstool','Kitchen floor','12 × 10 × 7','51 s',3),
-(16.47,20.83,'Wall clock','Above silver refrigerator','11 × 2 × 19','28 s',14)]
+(17.695,20.81,'Wall clock','Above silver refrigerator','11 × 2 × 19','28 s',14)]
 for x,z,label,sub,dims,src,r in fixed:inventory.append(["Dining" if r==14 else rooms[r][0],label,1,*dims.split(' × '),src,'Estimated'])
 page('Kitchen and fittings','Counter lengths follow the visible shelf runs. The freestanding kitchen pieces are grouped with the kitchen in the model.','K',[(x,z,l,u,d,r,i,[x,2.8,z]) for x,z,l,u,d,r,i in fixed],'#2c6d66',['Item','W × D × H  /  in'],foot)
 with open('../Furniture.csv','w',newline='',encoding='utf-8-sig') as stream:
@@ -107,6 +112,8 @@ page('Power and controls','Tags locate visible plates and wall openings. Heights
 14.17 4.1 .21|Bedroom 2 bath switch|Marked plate next to door|77 s|13.6 4.3 2.56
 17.75 7.4 10.08|Bedroom 2 high outlet|Marked control at about 50″ nearby|72 s|14.8 5.8 9.88
 5.78 4.32 29.63|Bedroom 3 controls|Partly obscured beside clothes stand|39 s|8.46 4.84 29.23
+.01 8.21 .214|Main bedroom high plate|Above the veranda partition|58.5 s|.24 6.4 3.2
+17.751 8.45 33.1|Bedroom 3 high plate|Above the window rail|36 s|14 6.3 33.1
 """),'#ac5c32',['Observed feature','Center height'],'The number and type of individual ports are approximate. Hidden refrigerator, TV and data connections, circuit assignments and wiring routes are unverified. Use the visible points for layout review only.')
 page('Water and drainage','The dining recess and kitchen are visible. The three bathrooms follow the plan footprint. Their fixture layouts are proposed.','P',points("""
 -.87 3.53 21.17|Dining basin mixer|Single lever · gold-edged vessel|Photo|1.85 4.02 21.08

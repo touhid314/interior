@@ -1,30 +1,26 @@
 ﻿from pathlib import Path
-exec(Path('make.py').read_text(encoding='utf-8-sig'))
-s=s.replace('// Diffuse room',read('ao.js')+'\n// Diffuse room')
-s=s.replace("s.vertexShader='varying","s.uniforms.occField={value:volume};s.vertexShader='varying")
-s=s.replace("s.fragmentShader='varying","s.fragmentShader='uniform highp sampler3D occField; varying")
-s=s.replace('outgoingLight*=tint*ao;',"""
- vec3 n=inverseTransformDirection(normal,viewMatrix);
- vec3 uvw=(p+vec3(10.,1.,6.)+n*.58)/vec3(30.,12.,46.);
- float occ=texture(occField,uvw).r;
- float nearAO=1.-smoothstep(.12,.76,occ)*.64;
- outgoingLight*=tint*ao*nearAO;
- outgoingLight=outgoingLight/(1.+.42*max(outgoingLight-vec3(.63),vec3(0.)));
- """).replace("vec3(.82,.52,.27)","vec3(.52,.35,.17)")
-s=s.replace("if(touring)minimap();renderer","if(touring)minimap();renderer")
-s=s.replace("let styled=[]","let extras=[],styled=[]").replace("if(g.name==='Coffee table'||g.name==='Dining table'){","let first=g.children.length;if(g.name==='Coffee table'||g.name==='Dining table'){")
-s=s.replace("for(let j=0;j<6;j++)b(g,0,2.054,1.82+j*.192,5.42,.033,.029,oatmeal,.01)\n }","for(let j=0;j<6;j++)b(g,0,2.054,1.82+j*.192,5.42,.033,.029,oatmeal,.01)\n }extras.push(...g.children.slice(first))")
-s=s.replace("decor.visible=trim.visible=design","decor.visible=trim.visible=design;for(let o of extras)o.visible=design")
-s=s.replace("design=!design;updateScheme()","design=!design;updateScheme();rebake()")
-s=s.replace("function cut(){","function cut(){rebake();").replace("function remember(){","function remember(){rebake();").replace("function reload([k,states]){","function reload([k,states]){rebake();").replace("drag=null;look=false;orbit.enabled","if(drag)rebake();drag=null;look=false;orbit.enabled")
-s=s.replace("items.visible=e.target.checked;select(null)","items.visible=e.target.checked;select(null);rebake()")
-s=s.replace("function clear(x,z){","function clear(x,z){")
-s=s.replace("if(i===1||!i){cam.position.set(3.41,5.15,37.45);","if(i===1||!i){let [u,v]=safe(3.41,37.45);cam.position.set(u,5.15,v);")
-s=s.replace("return cache[id]=new T.MeshStandardMaterial(opts)","let result=new T.MeshStandardMaterial(opts);illuminate(result);return cache[id]=result")
-s=s.replace("let a=map","let a=map")
-s=s.replace("if(!m.isMeshStandardMaterial||m.userData.lit)return","if(!m.isMeshStandardMaterial||m.userData.lit)return")
-s=s.replace("function illuminate(m){","function illuminate(m){")
-s=s.replace("window.onresize=resize","window.onresize=resize")
-Path('main.js').write_text(s,encoding='utf8')
-Path('shell.html').write_text(html.replace('body:not(.tour) .hud{display:none}', 'body:not(.tour) .hud{display:none!important}'),encoding='utf8')
-
+p=Path('main.js')
+s=p.read_text(encoding='utf8').replace(' yaw-=(e.clientX',' // Horizontal drags move the scene with the pointer.\n yaw+=(e.clientX')
+s=s.replace("for(let j=0;j<1800;j++){let x=rand()*w,y=313+rand()*100;p.fillStyle=['#70856b','#789373','#8c9f71'][j%3];p.beginPath();p.arc(x,y,rand()*14,0,pi*2);p.fill()}","""for(let j=0;j<64;j++){
+ let x=j*16,y=318+rand()*75
+ p.fillStyle=['#b1b4ad','#c8c4b9','#c0bfb4'][j%3];p.fillRect(x,y,16,h-y)
+ p.fillStyle='#dee0d9';p.fillRect(x,y,16,6)
+ p.fillStyle='#899596'
+ for(let a=2;a<16;a+=5)for(let b=y+9;b<h;b+=7)p.fillRect(x+a,b,2.6,3)
+ }""")
+s=s.replace('return {rooms,furniture,walls}',"""const doors=leaves.map((g,j)=>[g.position.x,g.position.z,g.children[0].position.x*2,Math.round(Math.cos(g.rotation.y)),-Math.round(Math.sin(g.rotation.y)),...[[ -1,0],[1,0],[1,0],[-1,0],[1,0],[0,-1]][j]])
+ return {rooms,furniture,walls,doors}""")
+p.write_text(s,encoding='utf8')
+p=Path('sheets.py')
+s=p.read_text(encoding='utf-8-sig')
+s=s.replace(" for g in f:", """ for x,z,w,dx,dz,cx,cz in spec['doors']:
+  # Positions are in feet and the arc radius is the leaf width.
+  u,v=X(x+w*dx),Z(z+w*dz)
+  sweep=int(dx*cz-dz*cx>0)
+  s+=f'<path d="M{X(x)} {Z(z)} L{u} {v}" fill="none" stroke="#845f3d" stroke-width=".64"/><path d="M{u} {v} A{w*mm} {w*mm} 0 0 {sweep} {X(x+w*cx)} {Z(z+w*cz)}" fill="none" stroke="#977954" stroke-width=".25" stroke-dasharray=".8 .44"/>'
+ for g in f:""")
+s=s.replace("39 s|8.46 4.84 29.23", """39 s|8.46 4.84 29.23
+.01 8.21 .214|Main bedroom high plate|Above the veranda partition|58.5 s|.24 6.4 3.2
+17.751 8.45 33.1|Bedroom 3 high plate|Above the window rail|36 s|14 6.3 33.1""")
+s=s.replace("Check clearances on site before ordering.","Dashed arcs show estimated door swings. Check clearances on site before ordering.")
+p.write_text(s,encoding='utf8')

@@ -1,0 +1,25 @@
+﻿import cv2 as c,numpy as np,base64,json
+d=json.load(open('detailedMaps.json'))
+def save(k,f):d[k]='data:image/jpeg;base64,'+base64.b64encode(c.imencode('.jpg',f,[1,97])[1]).decode()
+def sample(k,i,corners,w=256,h=256,g=1):
+ f=c.imread(str(i)+'.jpg')
+ save(k,c.convertScaleAbs(c.warpPerspective(f,c.getPerspectiveTransform(np.float32(corners),np.float32([[0,0],[w,0],[w,h],[0,h]])),(w,h),flags=c.INTER_CUBIC),alpha=g))
+sample('leafPrint',13,[[280,896],[409,853],[444,983],[313,1000]],244,240,1.12)
+sample('goldPrint',18,[[1067-720,768],[437,794],[395,863],[320,841]],184,184,1.22)
+sample('duvet',117,[[87,782],[349,775],[340,887],[61,921]],392,201,1.41)
+sample('creamPrint',72,[[87,817],[224,833],[218,910],[105,934]],214,164,1.13)
+sample('crimsonCloth',117,[[89,699],[129,713],[122,752],[76,729]],100,100,1.06)
+sample('tvLace',33,[[12,900],[221,913],[220,1022],[11,989]],240,140,1.14)
+sample('wicker',13,[[388,1126],[415,1125],[440,1265],[397,1277]],65,150,1.1)
+sample('diningTop',56,[[16,857],[108,854],[121,890],[19,892]],156,80,1.02)
+f=c.imread('13.jpg')
+a=np.vstack([f[799:838,258:421],np.tile(f[840:870,252:374],(3,2,1))[:,:163],f[1058:1091,287:450]])
+save('tapestry',c.convertScaleAbs(a,alpha=1.16))
+y,x=np.mgrid[0:640,0:640]
+p=np.sign(np.sin((x+y)*np.pi/42));q=np.sign(np.cos((y-x)*np.pi/42))
+check=np.clip(145+36*p+34*q+9*np.sin((x+y)*.48)+np.random.default_rng(19).normal(0,8,(640,640)),0,250)
+save('plaid',np.uint8(np.clip(check[:,:,None]*np.float32([.774,.902,1.08]),0,255)))
+for i in [13,18,33,52,62,74,111,117,120,143,147]:
+ save(str(i),c.resize(c.imread(str(i)+'.jpg'),(450,800)))
+json.dump(d,open('roomMaps.json','w'))
+c.imwrite('fabric-samples.jpg',np.hstack([c.resize(c.imdecode(np.frombuffer(base64.b64decode(d[k].split(',')[1]),np.uint8),1),(132,125)) for k in ['goldPrint','duvet','creamPrint','crimsonCloth','tvLace','tapestry','diningTop','wicker']]))
