@@ -1,0 +1,12 @@
+﻿from pathlib import Path
+p=Path('main.js')
+s=p.read_text(encoding='utf8').replace('[-1.84,5.1,.1]','[-1.84,5.1,-.63]').replace('[11.88,5.1,.1]','[11.88,5.1,-.63]').replace('[3.55,5.12,11.9]','[2.42,5.12,10.52]')
+s=s.replace("let g=group(high,'Drapes',x,z,a);if(z<1){g.name='Veranda drape';g.position.x+=w*.41;g.scale.x=.23}","let g=group(high,'Drapes',x,z,a);if(z<1){g.name='Veranda drape';g.position.x+=w*.4;w*=.22}")
+s=s.replace("for(let o of g.children)if(o.material!==shade)", "for(let o of g.children)if(o.material!==shade&&!extras.includes(o))")
+s=s.replace("function remember(){rebake();","function remember(){rebake();").replace("if(needs){if(touring)","if(needs){if(!touring&&mode)blocks=obstacles();if(touring)")
+s=s.replace("for(let m of palette.values())illuminate(m)","for(let m of palette.values())illuminate(m)")
+s=s.replace("function tour(i){","function tour(i){")
+s=s.replace("if(touring){look=[e.clientX,e.clientY];", "if(touring){document.activeElement?.blur();look=[e.clientX,e.clientY];")
+s=s.replace("let {x,z}=cam.position,i=area(x,z)","let {x,z}=cam.position,i=area(x,z)")
+s=s.replace("if(!mode||mode===12||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return","if(!mode||mode===12||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return")
+p.write_text(s,encoding='utf8')

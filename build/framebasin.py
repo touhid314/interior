@@ -1,0 +1,12 @@
+﻿from pathlib import Path
+p=Path('vanity.js')
+s=p.read_text(encoding='utf-8-sig').replace('0xe6ebed,roughness:.14,metalness:.94','0xe6ebed,roughness:.18,metalness:.7').replace('noise()*1.6+.38','noise()*2.25+.7').replace("let lo=g===vanity", "let lo=g===vanity")
+s=s.replace('for(let g of [vanity,niche])',"""const basinTile=material('marble',2,4).clone();basinTile.color.set('#d6e4f3');basinTile.map=basinTile.map.clone();basinTile.map.repeat.set(2,5.6)
+for(let g of [vanity,niche])""").replace("material('marble',2,(hi-lo)/1.45)","basinTile")
+s=s.replace("b(vanity,0,2.712,.88,3.1,.074,1.65,'marble',.025)","b(vanity,0,2.712,.88,3.1,.074,1.65,basinTile,.025)")
+p.write_text(s,encoding='utf8')
+q=Path('basin.py')
+t=q.read_text(encoding='utf-8-sig').replace('5.44,5.15,21.17],[-1,3.53','7.03,5.15,21.17],[-1,3.64').replace('x=394,y=8,width=652,height=840','x=462,y=1,width=516,height=856').replace(" t.screenshot(path='../Basin.jpg'", """ t.evaluate("document.getElementById('bar').style.visibility='hidden'")
+ t.screenshot(path='../Basin.jpg'""").replace(" t.click('#scheme');t.wait", """ t.evaluate("document.getElementById('bar').style.visibility='visible'")
+ t.click('#scheme');t.wait""")
+q.write_text(t,encoding='utf8')

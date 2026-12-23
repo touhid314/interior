@@ -1,0 +1,18 @@
+﻿from pathlib import Path
+p=Path('main.js')
+s=p.read_text(encoding='utf8').replace('[.85,5.08,16.72],[-6.64,3.3,15.42]','[-.16,5.08,16.63],[-6.64,3.28,15.45]')
+s=s.replace('let g=group(high,\'Drapes\',x,z,a);if(z<1)g.name=\'Veranda drape\'',"""let g=group(high,'Drapes',x,z,a);if(z<1)g.name='Veranda drape'""")
+s=s.replace("copy.updateMatrixWorld(true);", "copy.traverse(o=>{if(o.name==='Veranda drape')o.visible=true});copy.updateMatrixWorld(true);")
+s=s.replace("cyl(g,.12,4.93","let fittings=group(high,'Shower',x,z);fittings.scale.x=g.scale.x; cyl(fittings,.12,4.93").replace("b(g,.64,7.1","b(fittings,.64,7.1").replace("cyl(g,1.17,7","cyl(fittings,1.17,7")
+s=s.replace("b(g,2.64,3.45","b(fittings,2.64,3.45").replace("cyl(g,2.64,3.45","cyl(fittings,2.64,3.45")
+s=s.replace("let g=group(base,'Veranda railing'", "let g=group(base,'Veranda railing'")
+s=s.replace("b(shaft,x,-4.85","b(shaft,x,-4.85")
+s=s.replace("b(shaft,(R+L)/2,-4.85","b(shaft,(R+L)/2,-4.85")
+s=s.replace("b(shaft,L,.64","b(shaft,L,.64")
+p.write_text(s,encoding='utf8')
+q=Path('test.py')
+t=q.read_text(encoding='utf-8-sig').replace(" t.locator('nav button').nth(1).click();t.click", """ t.locator('nav button').nth(3).click();t.wait_for_timeout(450)
+ t.screenshot(path='../Kitchen.jpg',clip=dict(x=280,y=0,width=915,height=865),quality=96)
+ t.locator('nav button').nth(1).click();t.click""")
+Path('check.py').write_text(t,encoding='utf8')
+
