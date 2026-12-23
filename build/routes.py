@@ -35,9 +35,10 @@ with sync_playwright() as p:
  }
  tour(1);move(0,30);return [reached,checks,cam.position.z]
  }"""))
- t.click('#scheme');t.wait_for_timeout(400);t.screenshot(path='source.jpg')
- t.click('#scheme');t.select_option('#jump','4');t.wait_for_timeout(450);t.screenshot(path='mainbed.jpg')
+ t.wait_for_timeout(400);t.screenshot(path='source.jpg')
+ t.select_option('#jump','4');t.wait_for_timeout(450);t.screenshot(path='mainbed.jpg')
  t.set_viewport_size({'width':390,'height':844});t.select_option('#jump','1');t.wait_for_timeout(400)
  t.mouse.move(82,760);t.mouse.down();t.mouse.move(82,720);t.wait_for_timeout(600);t.mouse.up()
  print(t.evaluate('test.cam.position.toArray()'))
  b.close()
+

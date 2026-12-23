@@ -1,3 +1,4 @@
+import book from './book.json'
 import {Reflector} from 'three/examples/jsm/objects/Reflector.js'
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
 import * as T from 'three'
@@ -40,7 +41,7 @@ function wall(x,z,l,a=0,k='plaster',bottom=0){
  let g=group(p,'Wall',x,z,a),o=b(g,0,(lo+hi)/2,0,l,hi-lo,.4,material(k,k==='plaster'?1:l/2,k==='plaster'?1:(hi-lo)/2))
  if(k==='plaster')painted.push(o)
  if(!lo)shadow(g,0,0,l*.83,.77);if(!lo)b(g,0,.23,0,l,.46,.435,'#b6afa2')
- if(hi===H)b(g,0,H-.37,0,l,.74,.54,k)
+ if(hi===H){let cap=b(g,0,H-.37,0,l,.74,.54,k);if(k==='plaster')painted.push(cap)}
  }}
 function door(x,z,w,a=0,kind='open'){
  wall(x,z,w,a,'plaster',7.25)
@@ -67,17 +68,56 @@ slab(-8,-.6,-4.9,0,'Main bath');slab(10.57,X,-4.9,0,'Bath 2')
 slab(-.6,split,-4.9,0,'Main veranda');slab(split,10.57,-4.9,0,'Veranda 2')
 function h(x1,x2,z,k){wall((x1+x2)/2,z,x2-x1,0,k)}
 function v(x,z1,z2,k){wall(x,(z1+z2)/2,z2-z1,1,k)}
-v(X,-4.9,D);v(-8,-4.9,A);v(-8,B,D);v(split,-4.9,13.4);v(split,C,D)
-h(-8,2.1,D);door(3.8,D,3.4,0,'entry');h(5.5,X,D)
+// Window returns and sliding tracks. Room side faces -X.
+const openings=[["Bedroom 3", 17.97, 33.1, -1, 6, 2.75, 7.5, "Plan \u00b7 36 s", [13.85, 5.9, 33]], ["Dining \u00b7 showcase", 17.97, 16.5, -1, 4, 2.75, 7.5, "Plan \u00b7 26 s", [12.95, 5.27, 15.44]], ["Bedroom 2", 17.97, 5.9, -1, 6, 2.75, 7.5, "Plan \u00b7 71 s", [13, 5.6, 6]], ["Kitchen \u00b7 shaft", -5.58, 18.97, 2, 3.5, 3.87, 7.55, "Plan \u00b7 49 s", [-4.1, 5.4, 15.23]], ["Shared bath \u00b7 shaft", -5.11, 23.37, 0, 2, 5.84, 7.5, "Plan only", [-3.52, 5.35, 26.57]], ["Main bath", -4.15, -4.9, 0, 3, 5.84, 7.5, "Plan only", [-3.14, 5.22, -1.19]], ["Bedroom 2 bath", 14.54, -4.9, 0, 3, 5.84, 7.5, "Plan only", [13.19, 5.2, -1.19]], ["Living \u00b7 high grille", -3.49, 38.67, 2, 5, 7.04, 8.64, "4 s", [-3.7, 5.92, 34.91]]]
+function opening([name,x,z,a,w,sill,top]){
+ let bath=name.includes('bath'),finish=name.includes('Kitchen')?'stone':name.includes('Shared')?'marble':'plaster'
+ let g=group(high,name+' window',x,z,a)
+ g.userData={widthFt:w,sillFt:sill,headFt:top,source:'Approximate'}
+ wall(x,z,w,a,finish,top)
+ b(g,0,(1.28+sill)/2,0,w,sill-1.28,.4,finish)
+ let low=group(base,'Window base',x,z,a)
+ b(low,0,.64,0,w,1.28,.4,finish)
+ b(low,0,.23,0,w,.46,.436,'#b6afa2')
+ b(g,0,sill,0,w+.055,.093,.576,'marble',.012)
+ let height=top-sill,mid=(sill+top)/2,al='#8d9696'
+ for(let i of [-1,1])b(g,i*(w/2-.055),mid,-.083,.11,height,.194,al,.013)
+ for(let y of [sill+.098,top-.085])b(g,0,y,-.066,w,.11,.26,al,.012)
+ for(let i of [-1,1]){
+ let xx=i*w/4
+ for(let j of [-1,1])b(g,xx+j*(w/4-.084),mid,-.059+i*.05,.077,height-.2,.079,al)
+ b(g,xx,mid,-.06+i*.05,w/2-.16,height-.34,.017,new T.MeshStandardMaterial({color:'#c9e3f3',transparent:true,opacity:bath?.72:.16,roughness:bath?.7:.12,depthWrite:false}))
+ b(g,i*.148,mid,.048,.063,.29,.063,dark,.014)
+ }
+ for(let y=sill+.33;y<top-.1;y+=.45)b(g,0,y,.135,w,.041,.044,'#6d7371')
+ for(let u=-w/2+.12;u<w/2;u+=(w-.24)/4)b(g,u,mid,.14,.039,height,.052,'#737978')
+}
+openings.forEach(opening)
+function wallRun(a,b,f,vertical=false){
+ for(let [,x,z,,w] of openings.filter(f).sort((l,r)=>l[vertical?2:1]-r[vertical?2:1])){
+ let center=vertical?z:x
+ if(vertical)v(x,a,center-w/2)
+ else h(a,center-w/2,z,z===18.97?'stone':z===23.37?'marble':'plaster')
+ a=center+w/2
+ }
+ let [,x,z]=openings.find(f)
+ if(vertical)v(x,a,b)
+ else h(a,b,z,z===18.97?'stone':z===23.37?'marble':'plaster')
+}
+wallRun(-4.9,D,o=>o[1]===X,true)
+
+v(-8,-4.9,A);v(-8,B,D);v(split,-4.9,13.4);v(split,C,D)
+wallRun(-8,2.1,o=>o[2]===D);door(3.8,D,3.4,0,'entry');h(5.5,X,D)
 h(-8,K,C);h(split,5.99,C);door(7.52,C,3.06);h(9.05,X,C)
 h(-8,1.96,12.4);door(3.51,12.4,3.1);h(5.06,split,12.4)
 h(split,6,13.4);door(7.55,13.4,3.1);h(9.1,X,13.4)
-v(K,12.4,15.98,'stone');door(K,17.33,2.7,1);v(K,18.68,A,'stone')
+// Painted dining face and open plaster returns. Kitchen-side finishes are separate tile courses.
+v(K,12.4,15.98);wall(K,17.33,2.7,1,'plaster',7.25);v(K,18.68,A+.2)
 v(K,B,23.74);door(K,25.03,2.58,1);v(K,26.32,C)
-h(-8,K,A,'stone');h(-8,K,B,'marble');v(R,A,B,'plaster')
+wallRun(-8,K-.2,o=>o[2]===A);wallRun(-8,K,o=>o[2]===B);v(R,A,B,'plaster')
 h(-8,-3.37,0);door(-2.17,0,2.4);h(-.97,.14,0);door(2.55,0,4.82);h(4.96,6,0)
 door(8,0,4);h(10,10.94,0);door(12.14,0,2.4);h(13.34,X,0)
-v(-.6,-4.9,0);v(10.57,-4.9,0);h(-8,-.6,-4.9);h(10.57,X,-4.9)
+v(-.6,-4.9,0);v(10.57,-4.9,0);wallRun(-8,-.6,o=>o[2]===-4.9&&o[1]<0);wallRun(10.57,X,o=>o[2]===-4.9&&o[1]>0)
 for(let [x,w] of [[2.485,6.17],[8.07,5]]){
  let g=group(base,'Veranda railing',x,-4.9)
  b(g,0,.31,0,w,.62,.32,'#b2ab9c')
@@ -134,20 +174,24 @@ bath('Main ensuite',-7.8,-.2,7,4.5,false);bath('Bedroom 2 ensuite',17.77,-.2,7,4
 function curtain(x,z,w,a,k){
  let g=group(high,'Drapes',x,z,a);if(z<1){g.name='Veranda drape';g.position.x+=w*.4;w*=.22}
  b(g,0,8.12,0,w+.42,.07,.07,metal)
+ if(x>17){
+ g.name='Curtain rail'
+ for(let i of [-1,1]){
+ let geo=new T.PlaneGeometry(w/2,7.45,88,5),p=geo.attributes.position
+ for(let j=0;j<p.count;j++)p.setZ(j,.068*Math.cos(p.getX(j)*17))
+ geo.computeVertexNormals()
+ let o=mesh(g,geo,material(k,1,1),i*w*.25,4.27,0);o.material.side=T.DoubleSide;o.name='Window curtain';o.userData.side=i;o.userData.span=w
+ }
+ for(let j=-w/2;j<=w/2;j+=.37)cyl(g,j,8,0,.046,.25,metal)
+ return
+ }
  let geo=new T.PlaneGeometry(w,7.45,160,5),p=geo.attributes.position
  for(let i=0;i<p.count;i++)p.setZ(i,.088*Math.cos(p.getX(i)*16))
  geo.computeVertexNormals();let o=mesh(g,geo,material(k,w/4,1),0,4.27,0);o.material.side=T.DoubleSide
  for(let i=-w/2;i<w/2;i+=.39)cyl(g,i,8,0,.046,.25,metal)
 }
-curtain(2.55,.43,5.13,0,'rose');curtain(8,.43,4.3,0,'aqua');curtain(17.54,6.6,6,-1,'aqua');curtain(17.54,16.88,6,-1,'grey');curtain(17.54,33,6,-1,'rose')
-function windowGrid(x,z,w,a,y,h){
- let g=group(high,'Window',x,z,a);b(g,0,y,0,w,h,.08,'#aac3c5')
- for(let t=-w/2;t<=w/2;t+=w/5)b(g,t,y,0,.055,h,.15,metal)
- for(let t=-h/2;t<=h/2;t+=.42)b(g,0,t+y,0,w,.04,.16,metal)
-}
-windowGrid(-3,38.4,4,2,7.75,1.7);windowGrid(-4,18.65,4.6,2,5.85,4.1);windowGrid(-4,19.24,4.6,2,5.85,4.1);windowGrid(-6.15,23.1,2.3,0,6.6,1.5)
-for(let x of [-6.25,16.2])windowGrid(x,-4.64,2.3,0,6.6,1.5)
-windowGrid(-6.15,23.64,2.3,0,6.6,1.5)
+curtain(2.55,.43,5.13,0,'rose');curtain(8,.43,4.3,0,'aqua');curtain(17.54,5.9,6.28,-1,'aqua');curtain(17.61,16.5,4.6,-1,'grey');curtain(17.54,33.1,6.28,-1,'rose')
+
 for(let [x,z,a] of [[-7.73,33,1],[5.3,33,1],[12,13.67,0],[17.7,19,1],[2,.27,0],[17.7,6,1],[17.7,33,1]]){
  let g=group(high,'Wall light',x,z,a);b(g,0,8,0,4,.2,.17,new T.MeshBasicMaterial({color:0xfffdf6}),.05)
 }
@@ -159,13 +203,17 @@ for(let [x,z] of [[-1,33],[9,20],[-1,6],[11,6],[11,33]]){
 const kitchen=group(base,'Kitchen fittings'),chrome='#aeb4b5',black='#262323',green='#258267',crimson='#b22921'
 function kitchenTiles(x,z,a,w){
  for(let [y,h,k] of [[.9,1.78,'lower'],[2.53,1.48,'lower'],[3.57,.6,'border'],[6.6,5.46,'upper']]){
+ if(z===18.74&&y>4){
+ for(let [u,t] of [[-7.77,-7.33],[-3.83,.17]])b(high,(u+t)/2,y,z,t-u,h,.042,material(k,(t-u)/2,4))
+ b(high,-5.58,8.44,z,3.5,1.78,.042,material(k,1.75,1.4));continue
+ }
  let g=group(y<1?base:high,'Tile course',x,z,a)
  b(g,0,y,0,w,h,.042,material(k,w/2,Math.max(1,h/1.38)))
  if(y>4)for(let j=4.95;j<9;j+=1.19)b(g,0,j,.025,w,.01,.012,'#9da5a4')
  }
 }
 kitchenTiles(-7.77,15.68,1,6.14);kitchenTiles(-3.8,12.63,0,7.94)
-kitchenTiles(-3.8,18.74,2,7.94);kitchenTiles(.17,14.28,-1,3.35)
+kitchenTiles(-3.8,18.74,2,7.94);kitchenTiles(.17,14.28,-1,3.35);kitchenTiles(.17,18.727,-1,.088)
 b(high,-3.8,8.74,13.32,8,.55,1.46,white)
 b(high,-7.23,8.74,16.39,1.12,.55,4.72,white)
 b(high,-.42,8.74,16.39,1.2,.55,4.72,white)
@@ -259,7 +307,7 @@ for(let j=0;j<10;j++){
  let h=Math.min(1,9.45-j),g=j<2?vanity:niche
  for(let i of [-1,1]){
  let m=material('basinPorcelain',1,h)
- m.roughness=.32;m.bumpMap=m.map;m.bumpScale=.001
+ m.color.setRGB(.95,1.047,1.14);m.roughness=.39;m.bumpMap=m.map;m.bumpScale=.001
  b(g,i,j+h/2,.047,1.993,h-.008,.026,m,.003)
  }
  b(g,0,j,.049,4,.008,.014,grout)
@@ -357,8 +405,8 @@ cable(fittings,black,.012,[11.09,1.06,27.35],[11.13,.48,27.33],[11.2,.044,27.28]
 plate('High dining wall plate',9.57,7.7,13.615,0,'o')
 b(fittings,9.26,7.7,13.65,.238,.44,.13,'#8995a3',.02)
 plate('Shared bathroom switch',.616,4.19,26.93,1,'s')
-plate('Kitchen cooker socket',-7.05,4.42,18.71,2,'p')
-cable(fittings,black,.018,[-7.05,4.42,18.493],[-7,4.25,18.44],[-6.98,3.05,18.52],[-6.53,3.01,18.26],[-6.27,3.2,17.77])
+plate('Kitchen cooker socket',-7.55,4.42,18.71,2,'p')
+cable(fittings,black,.018,[-7.55,4.42,18.493],[-7,4.25,18.44],[-6.98,3.05,18.52],[-6.53,3.01,18.26],[-6.27,3.2,17.77])
 plate('Main ensuite switch bank',-4.01,4.1,.214,0,'rrss')
 plate('Main bedroom controls',.98,4.25,12.192,2,'dsss')
 plate('Bedroom 2 bank',9.96,4.28,13.19,2,'dsss')
@@ -459,6 +507,14 @@ function cabinet(x,z,a=0,w=3,h=6.6,k='walnut',name='Wardrobe',d=1.8){
 function bed(x,z,a=0,k='check'){
  let g=piece('Double bed',x,z,a,5.4,6.9)
  b(g,0,.65,0,5.4,1.16,6.9,wood,.09);b(g,0,1.76,-3.32,5.48,3.35,.22,'walnut',.1)
+ if(k==='check'){
+ g.children.at(-1).visible=false
+ for(let y of [1.92,3.18])b(g,0,y,-3.32,5.31,.204,.18,wood,.035)
+ for(let i=-6;i<=6;i++)b(g,i*.389,2.53,-3.32,.104,1.26,.135,wood,.02)
+ for(let y of [1.37,1.88])b(g,0,y,3.32,5.34,.149,.16,wood,.023)
+ }
+ if(k==='linen')mesh(g,new T.SphereGeometry(1,40,20),'oak',0,2.86,-3.32).scale.set(2.45,.96,.103)
+ 
  b(g,0,1.47,0,5.3,.59,6.62,white,.21)
  for(let s of [-1,1])b(g,s*1.27,1.96,-2.47,2.25,.49,1.25,k==='navy'?'wine':'rug',.23)
  b(g,0,1.77,.88,5.42,.32,4.99,material(k,2,3),.15)
@@ -477,8 +533,7 @@ function tv(x,z,a=0){
  b(g,0,3.47,0,4.32,2.49,.16,dark,.06);b(g,0,3.47,.084,4.17,2.34,.02,'#121921')
  for(let s of [-1,1])b(g,s*1.55,2.11,0,.11,.42,.43,dark);return g
 }
-function rug(x,z){let g=piece('Rug',x,z,0,7,5);b(g,0,.028,0,7,.045,5,'rug');b(g,0,.054,0,6.63,.018,4.63,material('linen',4,3));return g}
-sofa(-3.74,29.42);sofa(-6.34,32.49,1,1);sofa(-6.34,35.45,1,1);table(-3,33.17,1,true);tv(4.57,33,-1);cabinet(.48,37.64,2,2.6,3.32,'oak','Entry cabinet',1.34)
+sofa(-3.74,29.42);sofa(-6.34,32.49,1,1);sofa(-6.34,35.45,1,1);table(-3,33.17,1,true);tv(4.18,33,-1);cabinet(.48,37.64,2,2.6,3.32,'oak','Entry cabinet',1.34)
 function rod(g,a,z,r,m){
  let start=new V(...a),end=new V(...z),v=end.clone().sub(start),p=start.lerp(end,.5)
  let o=cyl(g,p.x,p.y,p.z,r,v.length(),m);o.quaternion.setFromUnitVectors(new V(0,1,0),v.normalize());return o
@@ -504,7 +559,7 @@ function fridge(x,z,red){
  return g
 }
 function displayCabinet(){
- let g=piece('Glazed crockery cabinet',16.91,16.75,-1,5.5,1.56)
+ let g=piece('Glazed crockery cabinet',16.70,16.75,-1,5.5,1.56)
  b(g,0,2.26,-.7,5.45,4.24,.12,wood)
  for(let x of [-2.65,.72,2.65])b(g,x,2.27,0,.13,4.36,1.48,'walnut',.025)
  for(let y of [.24,1.44,2.89,4.32])b(g,0,y,0,5.5,.135,1.56,'walnut',.03)
@@ -553,7 +608,7 @@ function dressing(x,z,a){
  for(let j=0;j<5;j++){b(g,0,.43+j*.687,.712,2.28,.65,.07,'oak',.03);b(g,0,.615+j*.687,.759,.9,.075,.067,wood,.032)}
 }
 function rackStand(x,z){
- let g=piece('Coat tree',x,z,0,1.24,1.24)
+ let g=piece('Coat rack',x,z,0,1.24,1.24)
  cyl(g,0,.1,0,.61,.16,dark);cyl(g,0,2.74,0,.055,5.45,metal)
  for(let i=0;i<6;i++){
  let a=i*pi/3,y=4.75+i%2*.31
@@ -562,11 +617,11 @@ function rackStand(x,z){
  }}
 function seats(){
  table(11.58,20.5,1)
- for(let z of [19.16,21.84]){chair(9.36,z,1);chair(13.8,z,-1)}
- chair(11.58,16.88);chair(11.58,24.12,2)
+ for(let z of [19.16,21.84]){chair(9.02,z,1);chair(14.14,z,-1)}
+ chair(11.58,16.53);chair(11.58,24.47,2)
  displayCabinet()
- fridge(16.6,20.83,false);fridge(16.53,23.51,true)
- let g=piece('Appliance chair',15.99,26.53,2,1.83,1.71);legs(g,1.83,1.71,1.62)
+ fridge(16.56,20.83,false);fridge(16.51,23.51,true)
+ let g=piece('Appliance chair',15.99,26.47,2,1.83,1.71);legs(g,1.83,1.71,1.62)
  b(g,0,1.57,0,1.83,.17,1.71,wood)
  for(let t of [-1,1])b(g,t*.75,2.55,-.76,.14,2.17,.14,wood)
  b(g,0,3.56,-.76,1.6,.21,.14,wood)
@@ -575,7 +630,7 @@ function seats(){
  b(g,.476,2.22,.808,.069,.81,.088,metal,.02)
  cyl(g,0,3.09,0,.46,.64,'#292929');cyl(g,0,3.44,0,.48,.058,metal)
  let foot=piece('Low stool',11.96,26.55,2,1.78,1.18);legs(foot,1.78,1.18,.98);b(foot,0,1,0,1.78,.145,1.18,'#b55038',.06)
- standFan(16.05,14.52,-1,'#ada797')
+ standFan(15.08,14.52,-1,'#ada797')
  let clock=group(high,'Dining wall clock',17.55,20.81,-1)
  b(clock,0,6.36,0,.89,1.54,.14,wood,.068)
  cyl(clock,0,6.62,.09,.418,.096,enamel).rotation.x=pi/2
@@ -587,26 +642,26 @@ seats()
 detailsOnBed(bed(-4.26,6.14,1,'navy'),wood)
 shelf(-6.46,1.016,0,'Open bookcase',2.25,5.62,1.39)
 cabinet(-4.56,11.17,2,5.74,7.21,'walnut')
-cabinet(4.36,8.41,-1,3.66,7.08,'walnut')
-dressing(3.62,5.09,-1);chair(1.91,4.57,-1).name='Spare chair'
+cabinet(4.31,8.41,-1,3.66,7.08,'walnut')
+dressing(3.62,5.09,-1);chair(1.76,4.57,-1).name='Spare chair'
 standFan(4.35,2.84,-1,'#65a7c0')
-detailsOnBed(bed(14.19,6.62,-1),wood)
-cabinet(16.76,2.05,-1,3,6.79,'walnut');cabinet(16.76,11.46,-1,2.35,6.8,'#236860')
+detailsOnBed(bed(13.99,6.62,-1),wood)
+cabinet(16.76,2.05,-1,3,6.79,'walnut');cabinet(16.68,11.46,-1,2.35,6.8,'#236860')
 dressing(13.73,12.35,2);cabinet(6.8,5.2,1,3,3.6,'oak','Low storage')
 let bench=piece('Bedside bench',9.72,10.98,2,3.42,1.53);legs(bench,3.42,1.53,1.14);b(bench,0,1.21,0,3.42,.23,1.53,'walnut',.066)
-detailsOnBed(bed(14.17,33.2,-1,'linen'),'oak')
-cabinet(6.8,34,1,4,6.5,'#375337');cabinet(12.6,29.03,0,3.7,5.5,'oak','Chest')
+detailsOnBed(bed(13.96,33.2,-1,'linen'),'oak')
+cabinet(6.88,34,1,4,6.5,'#375337');cabinet(12.6,29.08,0,3.7,5.5,'oak','Chest')
 rackStand(13.75,37.33)
-let slim=shelf(9.97,29.31,0,'Slatted storage unit',1.62,4.78,1.11)
+let slim=shelf(9.79,29.31,0,'Slatted storage unit',1.62,4.78,1.11)
 for(let j=0;j<17;j++)b(slim,0,.195+j*.272,.566,1.58,.254,.048,dark,.02)
 let tub=piece('Lidded hamper',11.05,36.99,0,1.41,1.41)
 cyl(tub,0,1.22,0,.676,2.38,'#cbb891');cyl(tub,0,2.45,0,.703,.16,'#ddceac')
-let stand=piece('Clothes stand',7.16,30.56,1,2.53,1.08)
+let stand=piece('Clothes stand',7.16,30.61,1,2.53,1.08)
 for(let x of [-1.13,1.13]){b(stand,x,2.17,0,.1,4.32,.1,wood);b(stand,x,.07,0,.12,.14,1.08,wood)}
 rod(stand,[-1.2,4.31,0],[1.2,4.31,0],.067,wood)
 
 
-const options={'Sofa':sofa,'Armchair':(x,z)=>sofa(x,z,0,1),'Dining table':table,'Coffee table':(x,z)=>table(x,z,0,true),'Chair':chair,'Wardrobe':cabinet,'Double bed':bed,'TV console':tv,'Rug':rug}
+const options={'Sofa':sofa,'Armchair':(x,z)=>sofa(x,z,0,1),'Dining table':table,'Coffee table':(x,z)=>table(x,z,0,true),'Chair':chair,'Wardrobe':cabinet,'Double bed':bed,'TV console':tv}
 for(let key in options)$('add').add(new Option(key,key))
 
 const views=[
@@ -624,7 +679,8 @@ const views=[
  ['Veranda 2','4′7″ × 4′6″',[10.19,4.75,-.42],[7.12,2.46,-4.3],[]],
  ['Shared void','13′5″ × 4′',[-1.68,7.4,21.17],[-7,-2,21.17],[]],
  ['Dining basin','', [7.03,5.15,21.17],[-1,3.64,21.17],[85,87]],
- ['Refrigerators','',[10.1,5.15,24.84],[16.55,3.42,21.59],[56,55]]]
+ ['Refrigerators','',[9.23,5.15,24.6],[16.55,3.47,21.76],[56,55]],
+ ['Dining window','',[12.36,5.15,15.12],[17.71,5.89,16.5],[53,54]]]
 const labels=group(scene,'Plan labels')
 for(let [title,x,z] of [['SHARED VOID',-8,21.17],['BATH',-3.8,25.55],['BATH',-4.3,-2.45],['BATH',14.27,-2.45],['VER.',2.48,-2.45],['VER.',8,-2.45]]){
  let c=document.createElement('canvas');c.width=384;c.height=80;let t=c.getContext('2d')
@@ -643,6 +699,7 @@ function resize(){
 }
 function face(){cam.rotation.set(pitch,yaw,0,'YXZ');dirty()}
 function view(i){
+ if(i===15)setCurtain(true);
  blocks=obstacles();stopMotion();scene.background=i?sky:null
  renderer.setClearColor(i===10||i===11?0xc8dce5:0xe8e6df)
  labels.visible=!i;mode=i;$('add').disabled=i>=12;index=0;select(null);const [label,size,pos,target]=views[i]
@@ -658,7 +715,7 @@ views.forEach(([n,s],i)=>{let o=document.createElement('button');o.innerHTML=n+'
 function photo(){
  let unavailable=!views[mode][4].length
  $('ref').disabled=$('next').disabled=unavailable
- $('info').textContent=mode===14?'Two distinct refrigerators. Approximate dimensions based on floor tile spacing.':mode===13?'Dining washbasin modeled from the supplied photo. The mirror reflects the scene in the walkthrough.':mode===12?'Open shaft shared with the neighboring unit. The portion beyond Unit B is inferred.':mode>=10?'Veranda shown with curtains open. Railings and finishes are illustrative.':mode>=7?'Plan dimensions. Fixtures and finishes are illustrative.':'Unit B · Dimensions from the plan. Tile scale 2 × 2 ft. Bathroom fittings are illustrative.'
+ $('info').textContent=mode===15?'One window behind the showcase. Its size and sill height are estimated from the plan and curtain rail.':mode===14?'Two distinct refrigerators. Approximate dimensions based on floor tile spacing.':mode===13?'Dining washbasin modeled from the supplied photo. The mirror reflects the scene in the walkthrough.':mode===12?'Open shaft shared with the neighboring unit. The portion beyond Unit B is inferred.':mode>=10?'Veranda shown with curtains open. Railings and finishes are illustrative.':mode>=7?'Plan dimensions. Fixtures and finishes are illustrative.':'Unit B · Dimensions from the plan. Tile scale 2 × 2 ft. Bathroom fittings are illustrative.'
  if(unavailable){$('photo').hidden=true;return}
  let f=views[mode][4][index];$('pic').src=data[f];$('caption').textContent='Source video  /  '+(f/2).toFixed(1)+' s'}
 $('ref').onclick=()=>$('photo').hidden=!$('photo').hidden
@@ -671,7 +728,7 @@ function select(g){
 }
 function tint(g,k){
  g.userData.tint=k
- for(let o of g.children)if(o.material!==shade&&!extras.includes(o)){o.original??=o.material;o.material=k?material(k):o.original}
+ for(let o of g.children)if(o.material!==shade){o.original??=o.material;o.material=k?material(k):o.original}
  dirty()
 }
 function finish(k){for(let o of painted){o.original??=o.material;o.material=k?material(k):o.original}model.userData.paint=k;dirty()}
@@ -689,7 +746,7 @@ $('color').onchange=e=>{if(selected){remember();tint(selected,e.target.value)}}
 $('restore').onclick=()=>{remember();tint(selected,null)}
 $('rotate').onclick=()=>{remember();selected.rotation.y+=pi/2;select(selected)}
 $('remove').onclick=()=>{remember();selected.visible=false;select(null)}
-$('add').onchange=e=>{let fn=options[e.target.value];if(!fn||mode>=12)return;remember();let [x,z]=[[4,18],[-1,32],[4,17],[-3,15],[.6,6],[9,7],[10,32],[-3,26],[-3,-2],[13,-2],[2,-2],[8,-2]][mode];items.visible=$('show').checked=true;select(fn(x,z));e.target.value=''}
+$('add').onchange=e=>{let fn=options[e.target.value];if(!fn||mode>=12)return;$('photo').hidden=true;remember();let [x,z]=[[4,18],[-1,32],[4,17],[-3,15],[.6,6],[9,7],[10,32],[-3,26],[-3,-2],[13,-2],[2,-2],[8,-2]][mode];items.visible=$('show').checked=true;select(fn(x,z));e.target.value=''}
 $('cut').onchange=cut;$('show').onchange=e=>{items.visible=e.target.checked;select(null);rebake()}
 let ray=new T.Raycaster,plane=new T.Plane(new V(0,1,0),0)
 function point(e){ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);return ray.ray.intersectPlane(plane,new V)}
@@ -726,7 +783,7 @@ base.traverse(o=>{
 walls.push([-8.2,38.45,18.1,39],[-8.2,-5,18.1,-4.72])
 function obstacles(){
  let boxes=[...walls,...fixed]
- if(items.visible)for(let g of pieces)if(g.visible&&g.name!=='Rug'){
+ if(items.visible)for(let g of pieces)if(g.visible){
  let {w,d}=g.userData,{x,z}=g.position
  if(Math.abs(Math.sin(g.rotation.y))>.5)[w,d]=[d,w]
  boxes.push([x-w/2,z-d/2,x+w/2,z+d/2])
@@ -798,7 +855,7 @@ function tour(i){
  dirty()
 }
 function exitTour(){touring=false;stopMotion();document.body.classList.remove('tour');view(0)}
-for(let i of [1,2,14,13,3,4,5,6,7,8,9,10,11])$('jump').add(new Option(views[i][0],i))
+for(let i of [1,2,14,15,13,3,4,5,6,7,8,9,10,11])$('jump').add(new Option(views[i][0],i))
 $('jump').onchange=e=>{tour(+e.target.value);e.target.blur()}
 $('start').onclick=()=>tour(mode)
 $('back').onclick=exitTour
@@ -815,14 +872,14 @@ canvas.addEventListener('wheel',e=>{if(mode)walk(0,Math.sign(e.deltaY)*.55)})
 window.onblur=stopMotion
 window.onkeydown=e=>{
  let k=e.key.toLowerCase()
- if(k==='escape'){exitTour();return}
+ if($('pages').open)return;if(k==='escape'){exitTour();return}
  if(!mode||mode===12||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return
  if(['a','s','w','d','arrowup','arrowdown','arrowleft','arrowright','shift'].includes(k)){e.preventDefault();keys.add(k)}
 }
 window.onkeyup=e=>keys.delete(e.key.toLowerCase())
 function tick(time){
  let dt=Math.min(.065,(time-last)*.001);last=time
- if(mode&&mode!==12){
+ if(mode&&mode!==12&&!$('pages').open){
  let key=k=>Number(keys.has(k)),turn=key('arrowleft')-key('arrowright')
  if(turn){yaw+=turn*1.78*dt;face()}
  let dir=new V(stick[0]+key('d')-key('a'),0,stick[1]+Math.max(key('s'),key('arrowdown'))-Math.max(key('w'),key('arrowup')))
@@ -831,7 +888,7 @@ function tick(time){
  if(velocity.length()>.015){
  let p=cam.position.clone();move(velocity.x*dt,velocity.z*dt)
  steps+=cam.position.distanceTo(p)*2.85
- if(touring)cam.position.y=5.15+.023*Math.sin(steps)*Math.min(velocity.length()/3,1)
+ if(touring)cam.position.y+=(5.15-cam.position.y)*Math.min(1,dt*8)+.003*Math.sin(steps)*Math.min(velocity.length()/3,1)
  }
  }
  if(needs){if(!touring&&mode)blocks=obstacles();liveMirror.visible=high.visible&&cam.position.x>-.9&&Math.abs(cam.position.z-21.17)<11;if(touring)minimap();renderer.render(scene,cam);needs=false}
@@ -847,125 +904,19 @@ $('export').onclick=async()=>{
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out]));a.download='House.glb';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);$('status').textContent='GLB prepared in meters, with full walls and open top.'
  }catch(e){$('status').textContent=e.message;console.error(e)}
 }
-// Interior palette, textile weave, artwork and plants
+// Deterministic sky texture
 let seed=183
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 function surface(w,h,draw){
  let c=document.createElement('canvas');c.width=w;c.height=h;let p=c.getContext('2d');draw(p,w,h)
  let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t
 }
-let weave=surface(512,512,(p,w,h)=>{
- let a=p.createImageData(w,h)
- for(let i=0;i<w*h;i++){let v=181+rand()*65+((i%4<2)!=(Math.floor(i/w)%4<2)?7:0);a.data.set([v,v,v,255],i*4)}p.putImageData(a,0,0)
-})
-weave.repeat.set(2,2)
-function textile(color){return new T.MeshStandardMaterial({color,map:weave,bumpMap:weave,bumpScale:.012,roughness:.94})}
-const oatmeal=textile('#f4e5cb'),pine=textile('#386357'),clay=textile('#bd6742'),smoke=textile('#82938a'),bone=textile('#fff9ee')
-const bronze=new T.MeshStandardMaterial({color:0xb58a53,roughness:.34,metalness:.46})
-let design=true
-const decor=group(items,'Proposed accents'),trim=group(high,'Proposed wall finishes')
-let palette=new Map()
 for(let [id,m] of Object.entries(cache)){
  let k=id.split(',')[0];m.name=k
  if(['oak','walnut','door'].includes(k)){m.roughness=.43;m.bumpMap=m.map;m.bumpScale=.013}
  if(['tile','stone','upper','lower','edge','marble'].includes(k))m.roughness=.25
  if(k===metal||k===chrome){m.roughness=.21;m.metalness=.56}
- let match={wine:oatmeal,blue:pine,navy:bone,linen:bone,rug:smoke,check:bone,aqua:bone,grey:bone,rose:oatmeal,red:material('#646965'),'#236860':material('walnut'),'#375337':material('walnut')}[k]
- if(match)palette.set(m,match)
 }
-let extras=[],styled=[]
-model.traverse(o=>{
- if(!o.isMesh)return
- let m=palette.get(o.material),n=o.parent.name
- if(n==='Sofa'||n==='Armchair'){
- if(o.material.name==='linen')m=clay
- if(o.material.name==='rug')m=pine
- }
- if(n==='Double bed'&&o.position.y>1.9)m=o.position.y>1.97?pine:oatmeal
- if(n==='Coffee table'&&o.position.y>1.4)m=o.position.y>1.5?material('marble'):material('walnut')
- if(o.parent.name==='Drapes'||o.parent.name==='Veranda drape'){if(m)m.side=T.DoubleSide}
- if(m)styled.push([o,o.material,m])
-})
-function updateScheme(){
- decor.visible=trim.visible=design;for(let o of extras)o.visible=design
- for(let [o,a,b] of styled){let m=design?b:a;if(o.original)o.original=m;if(!o.parent.userData.tint)o.material=m}
- $('scheme').textContent=design?'Show original':'Show redesign'
- $('compare').textContent=design?'Show original':'Show redesign'
- dirty()
-}
-$('scheme').onclick=$('compare').onclick=()=>{design=!design;updateScheme();rebake()}
-// Woven rug, concentric borders and an offset geometric motif
-let carpet=surface(768,960,(p,w,h)=>{
- p.fillStyle='#d9c5a6';p.fillRect(0,0,w,h)
- for(let i of [12,19,42,48,57,99]){p.lineWidth=i===42?8:2;p.strokeStyle='#635744';p.strokeRect(i,i,w-i*2,h-i*2)}
- for(let x=0;x<9;x++)for(let y=0;y<11;y++){
- p.save();p.translate(128+x*64,120+y*72);p.rotate(pi/4);p.strokeStyle='#71644e';p.lineWidth=2;p.strokeRect(-10,-10,20,20)
- p.fillStyle=(x+y)%3?'#8f8067':'#86513f';p.fillRect(-5,-5,10,10);p.restore()}
- for(let i=0;i<170000;i++){p.fillStyle=rand()>.5?'#ffffff39':'#29190029';p.fillRect(rand()*w,rand()*h,rand()*4,1)}
-})
-b(decor,-3.28,.026,33,6.95,.041,8.38,new T.MeshStandardMaterial({map:carpet,bumpMap:weave,bumpScale:.012}))
-function art(x,z,a,w,h,num){
- let g=group(trim,'Framed landscape',x,z,a)
- let tex=surface(650,800,(p,w,h)=>{
- p.fillStyle='#eee2cc';p.fillRect(0,0,w,h);p.fillStyle='#c7784a';p.beginPath();p.arc(num?410:212,246,99,0,pi*2);p.fill()
- ;['#c9ae8d','#af8c6f','#72837a','#435e55','#243d39'].forEach((k,j)=>{
- p.fillStyle=k;p.beginPath();p.moveTo(0,h);for(let i=0;i<=w;i+=2)p.lineTo(i,354+j*79+Math.sin((i+num*650)*.008+j*2)*64+Math.cos(i*.023+j*4)*16+rand()*5)
- p.lineTo(w,h);p.fill()})
- for(let i=0;i<60000;i++){p.fillStyle='#fff9df23';p.fillRect(rand()*w,rand()*h,1.5,2)}
- })
- b(g,0,5.66,0,w,h,.11,wood,.025);b(g,0,5.66,.059,w-.09,h-.09,.025,white)
- mesh(g,new T.PlaneGeometry(w-.38,h-.38),new T.MeshStandardMaterial({map:tex}),0,5.66,.076)
-}
-art(-5.12,28.08,0,2.44,3.23,0);art(-2.39,28.08,0,2.44,3.23,1)
-art(11.95,13.7,0,3.22,3.5,1);art(-7.68,6.2,1,3.6,3.77,0);art(10.46,38.33,2,3.25,3.48,1)
-for(let i=0;i<36;i++)b(trim,5.29,4.4,29.5+i*.161,.14,8.26,.124,i%3?'walnut':'oak',.014)
-for(let [x,z,a] of [[-7.74,33,1],[5.28,33,-1],[12,13.69,0],[17.64,19,-1],[17.66,6,-1],[17.66,33,-1]]){
- let g=group(trim,'Cove',x,z,a)
- b(g,0,8.06,0,4.3,.34,.34,'walnut',.03)
- b(g,0,7.89,0,4.15,.038,.31,new T.MeshBasicMaterial({color:0xffe2a4}))
-}
-function leafGeo(){
- let g=new T.PlaneGeometry(1,1,6,10),p=g.attributes.position
- for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i)+.5,r=Math.sin(pi*y);p.setXYZ(i,x*r**.73,y-.42*y*y,.84*y*y+.24*Math.abs(x)*r)}
- g.computeVertexNormals();return g
-}
-let leaf=leafGeo(),greens=['#254d31','#4f733b','#678749','#365e3c'].map(color=>new T.MeshStandardMaterial({color,side:T.DoubleSide}))
-function plant(x,z,size){
- let g=group(decor,'Indoor palm',x,z);g.scale.setScalar(size)
- shadow(g,0,0,1.6,1.6)
- mesh(g,new T.CylinderGeometry(.64,.48,1.23,40),oatmeal,0,.65,0)
- cyl(g,0,1.28,0,.6,.06,'#433324')
- for(let j=0;j<21;j++){
- let a=j*2.4,l=.77+rand()*1.32,r=.18+rand()*.48
- let v=new V(r*Math.cos(a),l,r*Math.sin(a))
- let stem=cyl(g,v.x/2,1.28+l/2,v.z/2,.018,v.length(),greens[1]);stem.quaternion.setFromUnitVectors(new V(0,1,0),v.normalize())
- let o=mesh(g,leaf,greens[j%4],r*Math.cos(a),1.28+l,r*Math.sin(a));o.rotation.set(-.65+rand()*.8,pi/2-a,rand()*.4-.2,'YXZ');o.scale.set(.44+rand()*.42,1.24+rand()*.75,1.5)
- }}
-plant(-.08,28.92,.84);plant(-6.85,37.43,.7);plant(16.74,26.34,.95);plant(-.006,-3.8,.67);plant(9.64,-3.88,.75);plant(6.64,11.7,.7)
-function vase(g,x,y,z,s){
- let geo=new T.LatheGeometry([[.15,0],[.22,.02],[.29,.27],[.28,.44],[.13,.63],[.115,.79],[.14,.81],[.13,.85],[.09,.85],[.09,.78]].map(([a,b])=>new T.Vector2(a*s,b*s)),40)
- mesh(g,geo,'#a45c3c',x,y,z)
- for(let j=0;j<6;j++){
- let o=mesh(g,leaf,greens[j%4],x,y+.8*s,z);o.rotation.set(-.39,j*1.8,0,'YXZ');o.scale.set(.23*s,.8*s,.63*s)
- }}
-for(let g of pieces){
- let first=g.children.length;if(g.name==='Coffee table'||g.name==='Dining table'){
- let h=g.name==='Coffee table'?1.61:2.74
- let tray=cyl(g,.72,h,0,.62,.075,wood)
- vase(g,.72,h+.035,0,h<2?.74:1.23)
- if(h<2){b(g,-.72,h,0,1.04,.1,.71,pine,.02);b(g,-.72,h+.1,0,.94,.1,.64,white,.02).rotation.y=.15}
- }
- if(g.name==='Double bed'){
- for(let i of [-1,1])b(g,i*.88,2.4,-2.27,1.56,1.05,.51,i>0?pine:clay,.22).rotation.x=-.29
- for(let j=0;j<6;j++)b(g,0,2.054,1.82+j*.192,5.42,.033,.029,oatmeal,.01)
- }extras.push(...g.children.slice(first))
-}
-for(let [x,z] of [[-4.8,30.25],[2.6,30.25],[2.6,36.7],[-5.35,36.7],[5.4,21],[11.77,16],[11.77,24.54],[-3,15.7],[3.3,7.4],[10,7],[10,33],[-3.9,-2.4],[14,-2.4],[-4,25]]){
- cyl(roof,x,9.41,z,.29,.09,bronze);cyl(roof,x,9.35,z,.225,.04,new T.MeshBasicMaterial({color:0xfff1ca}))
-}
-updateScheme()
-
-
 // Bake a low-resolution 3D occupancy field to darken corners and contact points.
 const W=120,Y=48,Z=184,N=W*Y*Z,vox=new Uint8Array(N),volume=new T.Data3DTexture(vox,W,Y,Z)
 volume.format=T.RedFormat;volume.minFilter=volume.magFilter=T.LinearFilter;volume.unpackAlignment=1
@@ -974,7 +925,7 @@ function bake(){
  const box=new T.Box3()
  model.updateMatrixWorld(true)
  model.traverseVisible(o=>{
- if(!o.isMesh||o.material.transparent||o.parent.name==='Indoor palm')return
+ if(!o.isMesh||o.material.transparent)return
  if(!o.geometry.boundingBox)o.geometry.computeBoundingBox()
  box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)
  let {min:l,max:r}=box
@@ -1039,7 +990,7 @@ function illuminate(m){
 }
 model.traverse(o=>{if(o.isMesh)illuminate(o.material)})
 for(let m of Object.values(cache))illuminate(m)
-for(let m of palette.values())illuminate(m)
+
 
 
 function modelSpec(){
@@ -1047,7 +998,7 @@ function modelSpec(){
  const rooms=views.map(v=>v.slice(0,2))
  let furniture=pieces.map(g=>{
  let r=area(g.position.x,g.position.z),box=new T.Box3()
- for(let o of g.children)if(o.isMesh&&o.material!==shade&&!extras.includes(o)){
+ for(let o of g.children)if(o.visible&&o.isMesh&&o.material!==shade){
  if(!o.geometry.boundingBox)o.geometry.computeBoundingBox()
  box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrix))
  }
@@ -1059,5 +1010,36 @@ function modelSpec(){
 }
 window.modelSpec=modelSpec
 
+let openDrape=false
+function setCurtain(isOpen){
+ openDrape=isOpen
+ high.traverse(o=>{if(o.name==='Window curtain'){o.scale.x=isOpen?.215:1;o.position.x=o.userData.side*o.userData.span*(isOpen?.446:.25)}})
+ $('drape').textContent=isOpen?'Close curtains':'Open curtains'
+ $('drape2').textContent=isOpen?'Close curtains':'Open curtains'
+ dirty();rebake()
+}
+$('drape').onclick=$('drape2').onclick=()=>{setCurtain(!openDrape)}
+$('plans').onclick=$('plans2').onclick=()=>{stopMotion();if(!$('sheetFrame').srcdoc)$('sheetFrame').srcdoc=book.doc;$('pages').showModal()}
+function locate(code){
+ if(code==='kitchen-entry'){tour(2);cam.position.set(7.48,5.12,17.15);yaw=Math.PI/2;pitch=-.121;face();return}
+ if(!Object.hasOwn(book.targets,code))return
+ let [eye,aim]=book.targets[code]
+ if(code==='L06'){tour(15);return}
+ if(code.startsWith('W'))setCurtain(true)
+ if(typeof eye==='number'){
+ tour(eye)
+ if(eye===13||eye===14)return
+ }else{
+ tour(area(eye[0],eye[2]))
+ let [x,z]=safe(eye[0],eye[2]);cam.position.set(x,eye[1],z)
+ }
+ cam.lookAt(...aim)
+ let e=new T.Euler().setFromQuaternion(cam.quaternion,'YXZ');yaw=e.y;pitch=e.x
+ dirty()
+}
+window.addEventListener('message',e=>{if(e.source!==$('sheetFrame').contentWindow||typeof e.data!=='string')return;$('pages').close();locate(e.data)})
+window.onhashchange=()=>locate(location.hash.slice(1))
 tour(1)
+locate(location.hash.slice(1))
 renderer.setAnimationLoop(tick)
+

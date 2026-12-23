@@ -1,0 +1,20 @@
+﻿from pathlib import Path
+p=Path('main.js')
+s=p.read_text(encoding='utf-8-sig')
+s=s.replace("v(K,12.4,15.98,'stone');door(K,17.33,2.7,1);v(K,18.68,A,'stone')","""// Painted dining face and open plaster returns. Kitchen-side finishes are separate tile courses.
+v(K,12.4,15.98);wall(K,17.33,2.7,1,'plaster',7.25);v(K,18.68,A+.2)""")
+s=s.replace("wallRun(-8,K,o=>o[2]===A)","wallRun(-8,K-.2,o=>o[2]===A)")
+s=s.replace("kitchenTiles(.17,14.28,-1,3.35)","kitchenTiles(.17,14.28,-1,3.35);kitchenTiles(.17,18.727,-1,.088)")
+s=s.replace("b(g,0,H-.37,0,l,.74,.54,k)","b(g,0,H-.37,0,l,.74,.54,k)")
+s=s.replace("if(hi===H)b(g,0,H-.37,0,l,.74,.54,k)","if(hi===H){let cap=b(g,0,H-.37,0,l,.74,.54,k);if(k==='plaster')painted.push(cap)}")
+s=s.replace("function locate(code){","""function locate(code){
+ if(code==='kitchen-entry'){tour(2);cam.position.set(7.48,5.12,17.15);yaw=Math.PI/2;pitch=-.121;face();return}""")
+s=s.replace("let low=group(base,'Window base'","let low=group(base,'Window base'")
+p.write_text(s,encoding='utf8')
+p=Path('finaltest.py')
+t=p.read_text(encoding='utf8').replace(" t.click('#plans');frame=", """ assert not t.locator('#scheme,#compare').count()
+ t.evaluate("window.location.hash='kitchen-entry'")
+ t.wait_for_timeout(630)
+ t.screenshot(path='../Kitchen-entry.jpg',clip=dict(x=275,y=77,width=855,height=775),quality=96)
+ t.click('#plans');frame=""")
+p.write_text(t,encoding='utf8')

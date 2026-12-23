@@ -1,0 +1,44 @@
+﻿Area,Description,Quantity,Width in,Depth in,Height in,Source,Dimensions
+Living room,Sofa,1,79,33,37,10 s,Estimated
+Living room,Armchair,2,33,32,43,6 s,Estimated
+Living room,Coffee table,1,46,23,19,8 s,Estimated
+Living room,TV and covered table,1,55,22,57,14.5 s,Estimated
+Living room,Entry cabinet,1,32,18,40,2 s,Estimated
+Dining,Dining table,1,74,41,32,26.5 s,Estimated
+Dining,Chair,6,19,20,51,26 s,Estimated
+Dining,Glazed crockery cabinet,1,66,19,74,26.5 s,Estimated
+Dining,Silver refrigerator,1,24,27,66,28 s,Estimated
+Dining,Red floral refrigerator,1,27,28,78,28 s,Estimated
+Dining,Appliance chair,1,22,21,44,28 s,Estimated
+Dining,Low stool,1,21,14,13,29 s,Estimated
+Dining,Pedestal fan,1,19,16,52,26.5 s,Estimated
+Main bedroom,Double bed,1,67,83,41,59 s,Estimated
+Main bedroom,Open bookcase,1,27,17,67,58.5 s,Estimated
+Main bedroom,Wardrobe,1,70,24,87,62 s,Estimated
+Main bedroom,Wardrobe,1,45,24,85,62 s,Estimated
+Main bedroom,Drawer chest,1,30,18,43,63 s,Estimated
+Main bedroom,Spare chair,1,19,20,51,56 s,Estimated
+Main bedroom,Pedestal fan,1,19,16,52,56 s,Estimated
+Bedroom 2,Double bed,1,67,83,41,71 s,Estimated
+Bedroom 2,Wardrobe,1,37,24,81,69 s,Estimated
+Bedroom 2,Wardrobe,1,29,23,82,73 s,Estimated
+Bedroom 2,Drawer chest,1,30,18,43,74 s,Estimated
+Bedroom 2,Low storage,1,37,23,43,68 s,Estimated
+Bedroom 2,Bedside bench,1,41,18,16,75 s,Estimated
+Bedroom 3,Double bed,1,67,83,46,36 s,Estimated
+Bedroom 3,Wardrobe,1,49,23,78,38.5 s,Estimated
+Bedroom 3,Chest,1,46,23,66,32 s,Estimated
+Bedroom 3,Coat rack,1,15,15,66,32 s,Estimated
+Bedroom 3,Slatted storage unit,1,19,14,57,33 s,Estimated
+Bedroom 3,Lidded hamper,1,17,17,30,32 s,Estimated
+Bedroom 3,Clothes stand,1,29,13,53,39 s,Estimated
+Dining basin,Vanity and vessel,1,37,20,40,Photo,Estimated
+Kitchen,Sink counter,1,73,23,36,51 s,Estimated
+Kitchen,Cooktop and shelf,1,42,23,38,51 s,Estimated
+Kitchen,Green dish rack,1,18,16,26,51 s,Estimated
+Kitchen,Countertop cooker,1,13,13,12,51 s,Estimated
+Kitchen,Trolley with dispenser,1,20,15,66,45 s,Estimated
+Kitchen,Red storage rack,1,13,9,51,49 s,Estimated
+Kitchen,Covered worktable,1,37,23,32,53.5 s,Estimated
+Kitchen,Red footstool,1,12,10,7,51 s,Estimated
+Dining,Wall clock,1,11,2,19,28 s,Estimated
